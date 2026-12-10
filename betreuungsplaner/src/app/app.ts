@@ -3,6 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
 import { Person, PlannerService } from './planner.service';
 
+interface DayInfo { date: string; number: number; holiday?: string; school: string[]; closures: string[]; closed: boolean; weekend: boolean; people: Person[]; label: string; }
+
 @Component({
   imports: [FormsModule, NgClass],
   selector: 'app-root',
@@ -15,12 +17,17 @@ export class App {
   readonly view = signal<'home' | 'cal' | 'close' | 'settings' | 'data'>('home');
   readonly weekdays = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
   readonly people: Person[] = ['Mama', 'Papa'];
+  readonly selectedDay = signal<DayInfo | null>(null);
   readonly states = [['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
   readonly months = computed(() => Array.from({ length: 12 }, (_, month) => this.month(month)));
   setView(view: 'home' | 'cal' | 'close' | 'settings' | 'data') { this.view.set(view); }
   month(month: number) { const year = this.planner.state().year, first = new Date(year, month, 1, 12), offset = (first.getDay() + 6) % 7, count = new Date(year, month + 1, 0).getDate(); return { label: first.toLocaleDateString('de-DE', { month: 'long' }), days: Array.from({ length: offset + count }, (_, index) => index < offset ? undefined : this.day(this.planner.iso(new Date(year, month, index - offset + 1, 12))) )}; }
-  day(date: string) { const state = this.planner.state(), holidays = this.planner.holidayMap(), closed = state.closures.some(closure => date >= closure.start && date <= closure.end), vacation = state.vacations.filter(item => date >= item.start && date <= item.end).flatMap(item => item.people), assignment = state.assign[date]; const people = new Set<Person>(vacation); if (assignment === 'Mama' || assignment === 'Papa') people.add(assignment); if (assignment === 'Beide') { people.add('Mama'); people.add('Papa'); } return { date, number: +date.slice(-2), holiday: holidays[date], closed: closed && !holidays[date], weekend: this.planner.weekday(date) > 4, people: [...people], label: holidays[date] ?? assignment ?? (vacation.length ? vacation.join(' & ') : closed ? 'Kita' : '—') }; }
-  dayClass(day: ReturnType<App['day']>) { return { holiday: !!day.holiday, closed: day.closed, weekend: day.weekend, mama: day.people.length === 1 && day.people[0] === 'Mama', papa: day.people.length === 1 && day.people[0] === 'Papa', both: day.people.length === 2 }; }
+  day(date: string): DayInfo { const state = this.planner.state(), holidays = this.planner.holidayMap(), school = this.planner.schoolHolidayMap()[date] ?? [], closures = state.closures.filter(closure => date >= closure.start && date <= closure.end).map(closure => closure.name), vacation = state.vacations.filter(item => date >= item.start && date <= item.end).flatMap(item => item.people), assignment = state.assign[date]; const people = new Set<Person>(vacation); if (assignment === 'Mama' || assignment === 'Papa') people.add(assignment); if (assignment === 'Beide') { people.add('Mama'); people.add('Papa'); } return { date, number: +date.slice(-2), holiday: holidays[date], school, closures, closed: closures.length > 0 && !holidays[date], weekend: this.planner.weekday(date) > 4, people: [...people], label: holidays[date] ?? assignment ?? (vacation.length ? vacation.join(' & ') : closures.length ? 'Kita' : school.length ? 'Ferien' : '—') }; }
+  dayClass(day: DayInfo) { return { holiday: !!day.holiday, school: day.school.length > 0, closed: day.closed, weekend: day.weekend, mama: day.people.length === 1 && day.people[0] === 'Mama', papa: day.people.length === 1 && day.people[0] === 'Papa', both: day.people.length === 2 }; }
+  openDay(day: DayInfo) { this.selectedDay.set(day); }
+  setDayAssignment(value: string) { const day = this.selectedDay(); if (day) { this.planner.setAssignment(day.date, value as 'Mama' | 'Papa' | 'Beide' | ''); this.selectedDay.set(this.day(day.date)); } }
+  closeDay() { this.selectedDay.set(null); }
+  summary(person: Person) { return this.planner.summary(person); }
   remaining(person: Person) { const state = this.planner.state(); return state.people[person].ent - this.planner.used(person); }
   setYear(value: number) { this.planner.update(state => state.year = value || 2027); }
   setViewMode(value: string) { this.planner.update(state => state.calendarView = value === 'large' ? 'large' : 'compact'); }

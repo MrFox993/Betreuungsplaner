@@ -19,4 +19,20 @@ describe('PlannerService', () => {
     expect(planner.state().assign['2027-01-04']).toBe('Mama');
     expect(JSON.parse(store.get('fp_v1')!).assign['2027-01-04']).toBe('Mama');
   });
+
+  it('shows school holidays for the selected Kita state', () => {
+    const planner = new PlannerService();
+    expect(planner.schoolHolidayMap()['2027-07-19']).toContain('NW · Sommerferien');
+  });
+
+  it('does not count an assigned care day twice when it is also vacation', () => {
+    const planner = new PlannerService();
+    planner.update(state => {
+      state.year = 2027;
+      state.closures = [{ id: 1, name: 'Test', start: '2027-01-04', end: '2027-01-04' }];
+      state.assign = { '2027-01-04': 'Mama' };
+      state.vacations = [{ id: 2, label: 'Urlaub', start: '2027-01-04', end: '2027-01-04', people: ['Mama'] }];
+    });
+    expect(planner.summary('Mama').total).toBe(1);
+  });
 });
