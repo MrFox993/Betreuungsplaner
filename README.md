@@ -21,7 +21,7 @@ Die Daten werden lokal im Browser gespeichert. Eine automatische Cloud-Synchroni
 
 ## Technik
 
-Statische HTML-Anwendung mit CSS und Vanilla JavaScript. Kein Build-Schritt erforderlich.
+Angular-Anwendung im Ordner `betreuungsplaner/` (`npm ci`, `npm start`, `npm test`).
 
 ## Deployment
 
