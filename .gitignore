@@ -1,4 +1,11 @@
-# See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
+# AI Tools
+.clinerules
+.cursor
+.devcontainer
+.opencode
+.windsurf
+.npmrc
+AGENTS.md
 
 # Compiled output
 /dist

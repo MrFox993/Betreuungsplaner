@@ -15,7 +15,7 @@ describe('PlannerService', () => {
 
   it('persists cycling a calendar assignment', () => {
     const planner = new PlannerService();
-    planner.toggleAssignment('2027-01-04');
+    planner.setAssignment('2027-01-04', 'Mama');
     expect(planner.state().assign['2027-01-04']).toBe('Mama');
     expect(JSON.parse(store.get('fp_v1')!).assign['2027-01-04']).toBe('Mama');
   });
@@ -34,5 +34,41 @@ describe('PlannerService', () => {
       state.vacations = [{ id: 2, label: 'Urlaub', start: '2027-01-04', end: '2027-01-04', people: ['Mama'] }];
     });
     expect(planner.summary('Mama').total).toBe(1);
+  });
+
+  it('rejects an import with broken data and keeps the stored plan', async () => {
+    const planner = new PlannerService();
+    const file = (json: unknown) => ({ text: () => Promise.resolve(JSON.stringify(json)) }) as File;
+    const person = { ent: 30, days: [0], off: [], periods: [], state: 'NI' };
+    await expect(planner.import(file({ people: { Mama: person, Papa: person }, closures: 'x' }))).rejects.toThrow();
+    expect(store.has('fp_v1')).toBe(false);
+  });
+
+  it('checks dates', () => {
+    const planner = new PlannerService();
+    expect(planner.validDate('2027-01-05')).toBe(true);
+    expect(planner.validDate('2027-1-5')).toBe(false);
+    expect(planner.validDate('2027-02-31')).toBe(false);
+  });
+
+  it('merges a vacation over a clock change into one row', () => {
+    const planner = new PlannerService();
+    planner.update(state => { state.vacations = [{ id: 1, label: 'Urlaub', start: '2027-10-27', end: '2027-11-02', people: ['Mama'] }]; });
+    expect(planner.summary('Mama').rows.length).toBe(1);
+    expect(planner.summary('Mama').total).toBe(5);
+  });
+
+  it('puts Buß- und Bettag on the Wednesday before 23 November', () => {
+    const planner = new PlannerService();
+    planner.update(state => { state.kitaState = 'SN'; });
+    expect(planner.holidayMap()['2027-11-17']).toBe('Buß- und Bettag');
+  });
+
+  it('optimize keeps assignments of other years', () => {
+    const planner = new PlannerService();
+    planner.update(state => { state.assign = { '2026-01-05': 'Papa' }; });
+    planner.optimize();
+    expect(planner.state().assign['2026-01-05']).toBe('Papa');
+    expect(planner.openDays()).toBe(0);
   });
 });
