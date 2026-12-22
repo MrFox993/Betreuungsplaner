@@ -1,0 +1,9 @@
+<section class="planner-card">
+  <h2>Daten sichern und übertragen</h2>
+  <button class="planner-button planner-button--primary" (click)="planner.export()">
+    Exportieren</button
+  ><label class="planner-button"
+    >Importieren <input type="file" accept="application/json" (change)="onImport($event)" hidden
+  /></label>
+  <p class="planner-text--muted">Die Daten werden weiterhin lokal im Browser gespeichert.</p>
+</section>

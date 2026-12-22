@@ -1,0 +1,71 @@
+<section class="planner-grid">
+  @for (person of people; track person) {
+    <div class="planner-card planner-card--half">
+      <h2>{{ person }}</h2>
+      <label class="planner-field"
+        >Urlaubstage pro Jahr<input
+          class="planner-field__control"
+          type="number"
+          [ngModel]="planner.state().people[person].ent"
+          (ngModelChange)="setEnt(person, $event)" /></label
+      ><label class="planner-field"
+        >Bundesland<select
+          class="planner-field__control"
+          [ngModel]="planner.state().people[person].state"
+          (ngModelChange)="setState(person, $event)"
+        >
+          @for (state of states; track state[0]) {
+            <option [value]="state[0]">{{ state[1] }}</option>
+          }
+        </select></label
+      >
+      <p>Reguläre Arbeitstage</p>
+      <div class="planner-workdays">
+        @for (day of ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']; track $index) {
+          <label class="planner-workdays__item"
+            ><input
+              type="checkbox"
+              [checked]="planner.state().people[person].days.includes($index)"
+              (change)="workday(person, $index, $event)"
+            />{{ day }}</label
+          >
+        }
+      </div>
+      <h3>Zusätzliche freie Tage</h3>
+      <button class="planner-button" (click)="addOffDay(person)">+ Tag hinzufügen</button>
+      @for (day of planner.state().people[person].off; track day) {
+        <p class="planner-period">
+          {{ day }}
+          <button class="planner-button" (click)="removeOffDay(person, day)">Entfernen</button>
+        </p>
+      }
+      <h3>Freie Zeiträume</h3>
+      <button class="planner-button" (click)="addPeriod(person)">+ Zeitraum hinzufügen</button>
+      @for (period of planner.state().people[person].periods; track $index) {
+        <p class="planner-period">
+          {{ period.label }} · {{ period.start }} – {{ period.end }}
+          <button class="planner-button" (click)="removePeriod(person, $index)">Entfernen</button>
+        </p>
+      }
+    </div>
+  }
+  <div class="planner-card planner-card--full">
+    <label class="planner-field"
+      >Kita befindet sich in<select
+        class="planner-field__control"
+        [ngModel]="planner.state().kitaState"
+        (ngModelChange)="setState('Kita', $event)"
+      >
+        @for (state of states; track state[0]) {
+          <option [value]="state[0]">{{ state[1] }}</option>
+        }
+      </select></label
+    ><label class="planner-field"
+      >Planungsjahr<input
+        class="planner-field__control"
+        type="number"
+        [ngModel]="planner.state().year"
+        (ngModelChange)="setYear($event)"
+    /></label>
+  </div>
+</section>

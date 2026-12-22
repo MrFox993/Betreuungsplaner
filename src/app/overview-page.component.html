@@ -1,0 +1,50 @@
+<section class="planner-grid">
+  <div class="planner-card planner-card--quarter">
+    <span class="planner-text--muted">Betreuungstage</span>
+    <div class="planner-metric">{{ planner.requiredDays().length }}</div>
+  </div>
+  <div class="planner-card planner-card--quarter">
+    <span class="planner-text--muted">Mama · Rest</span>
+    <div class="planner-metric">{{ remaining('Mama') }}</div>
+  </div>
+  <div class="planner-card planner-card--quarter">
+    <span class="planner-text--muted">Papa · Rest</span>
+    <div class="planner-metric">{{ remaining('Papa') }}</div>
+  </div>
+  <div class="planner-card planner-card--quarter">
+    <span class="planner-text--muted">Nicht zugeordnet</span>
+    <div class="planner-metric">{{ planner.openDays() }}</div>
+  </div>
+  <div class="planner-card planner-card--half">
+    <h2>Blockweise Urlaubsverteilung</h2>
+    <p class="planner-text--muted">
+      Zusammenhängende Schließtage werden möglichst am Stück verteilt.
+    </p>
+    <button class="planner-button planner-button--primary" (click)="optimize()">
+      Blöcke neu verteilen
+    </button>
+  </div>
+  <div class="planner-card planner-card--half">
+    <h2>Urlaub</h2>
+    <button class="planner-button planner-button--primary" (click)="addVacation()">
+      + Urlaub eintragen
+    </button>
+    @for (vacation of planner.state().vacations; track vacation.id) {
+      <p class="planner-period">
+        <span
+          ><b>{{ vacation.label }}</b> · {{ vacation.people.join(' & ') }} · {{ vacation.start }} –
+          {{ vacation.end }}</span
+        ><button class="planner-button" (click)="removeVacation(vacation.id)">Entfernen</button>
+      </p>
+    }
+  </div>
+  <div class="planner-card planner-card--half">
+    <h2>Schließzeiten</h2>
+    @for (closure of planner.state().closures; track closure.id) {
+      <p>
+        <b>{{ closure.name }}</b
+        ><br /><span class="planner-text--muted">{{ closure.start }} – {{ closure.end }}</span>
+      </p>
+    }
+  </div>
+</section>

@@ -1,0 +1,145 @@
+<section class="planner-card">
+  <div class="planner-actions planner-print--hidden">
+    <label class="planner-field"
+      >Jahr
+      <input
+        class="planner-field__control"
+        type="number"
+        [ngModel]="planner.state().year"
+        (ngModelChange)="setYear($event)" /></label
+    ><label class="planner-field"
+      >Ansicht
+      <select
+        class="planner-field__control"
+        [ngModel]="planner.state().calendarView"
+        (ngModelChange)="setViewMode($event)"
+      >
+        <option value="compact">Kompakt</option>
+        <option value="large">Groß</option>
+      </select></label
+    ><button class="planner-button" (click)="window.print()">Als PDF drucken</button>
+  </div>
+  <div class="planner-legend">
+    <span>Violett: Feiertag</span><span>Orange: Schließtag</span
+    ><span>Grün umrandet: Schulferien</span>
+  </div>
+  @if (!hasSchool()) {
+    <p class="planner-text--muted planner-print--hidden">
+      Schulferien sind nur für NI und NW (2027–2030) hinterlegt.
+    </p>
+  }
+  <p class="planner-text--muted planner-print--hidden">
+    Tag anklicken, um Details oder die Zuordnung zu bearbeiten.
+  </p>
+  <div
+    class="planner-calendar"
+    [class.planner-calendar--large]="planner.state().calendarView === 'large'"
+  >
+    @for (month of months(); track month.label) {
+      <article class="planner-calendar__month planner-card">
+        <h2>{{ month.label }}</h2>
+        <div class="planner-calendar__grid">
+          @for (weekday of weekdays; track weekday) {
+            <div class="planner-calendar__weekday">{{ weekday }}</div>
+          }
+          @for (day of month.days; track $index) {
+            @if (day) {
+              <button
+                class="planner-calendar__cell"
+                [ngClass]="dayClass(day)"
+                [title]="day.label"
+                (click)="openDay(day)"
+              >
+                <b>{{ day.number }}</b><span>{{ day.label }}</span>
+              </button>
+            } @else {
+              <span></span>
+            }
+          }
+        </div>
+      </article>
+    }
+  </div>
+  <section class="planner-summary">
+    <h2>Jahresübersicht {{ planner.state().year }}</h2>
+    <p>Freie Zeiträume werden nicht auf das Urlaubskonto angerechnet.</p>
+    @for (person of people; track person) {
+      <section class="planner-summary__person">
+        <div>
+          <h3>{{ person }}</h3>
+          <table class="planner-table">
+            <thead>
+              <tr>
+                <th>Art</th>
+                <th>Zeitraum</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of summary(person).rows; track $index) {
+                <tr>
+                  <td>{{ row.type }}</td>
+                  <td>
+                    {{ row.start }}
+                    @if (row.end !== row.start) {
+                      – {{ row.end }}
+                    }
+                  </td>
+                </tr>
+              } @empty {
+                <tr>
+                  <td colspan="2">Keine Einträge</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <aside class="planner-summary__totals">
+          <span>In Anspruch genommen</span><strong>{{ summary(person).total }}</strong
+          ><span>{{ planner.state().people[person].ent }} Urlaubstage insgesamt</span
+          ><span>Verbleibend: {{ remaining(person) }}</span>
+        </aside>
+      </section>
+    }
+  </section>
+</section>
+
+@if (selectedDay(); as day) {
+  <div
+    class="planner-modal"
+    role="button"
+    tabindex="0"
+    (click)="closeDay()"
+    (keyup.enter)="closeDay()"
+  >
+    <section
+      class="planner-modal__content planner-card"
+      role="dialog"
+      tabindex="-1"
+      (click)="$event.stopPropagation()"
+      (keyup.enter)="$event.stopPropagation()"
+    >
+      <h2>{{ day.date }}</h2>
+      @if (day.holiday) {
+        <p><b>Feiertag:</b> {{ day.holiday }}</p>
+      }
+      @if (day.school.length) {
+        <p><b>Schulferien:</b> {{ day.school.join(', ') }}</p>
+      }
+      @if (day.closures.length) {
+        <p><b>Kita-Schließung:</b> {{ day.closures.join(', ') }}</p>
+      }
+      <label class="planner-field"
+        >Wer übernimmt die Betreuung?<select
+          class="planner-field__control"
+          [ngModel]="planner.state().assign[day.date] ?? ''"
+          (ngModelChange)="setDayAssignment($event)"
+        >
+          <option value="">Nicht zugeordnet</option>
+          <option value="Mama">Mama</option>
+          <option value="Papa">Papa</option>
+          <option value="Beide">Mama und Papa gemeinsam</option>
+        </select></label
+      ><button class="planner-button" (click)="closeDay()">Schließen</button>
+    </section>
+  </div>
+}

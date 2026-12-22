@@ -1,0 +1,232 @@
+@use 'mixins' as mixins;
+
+.planner-header p {
+  margin: 0;
+  color: var(--color-primary-light);
+}
+.planner-text--muted {
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+.planner-calendar__weekday {
+  text-align: center;
+  color: var(--color-muted);
+  font-size: var(--font-size-sm);
+}
+.planner-calendar__cell span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.planner-calendar__cell--weekend {
+  color: var(--color-weekend);
+}
+.planner-calendar__cell--holiday {
+  border-color: var(--color-holiday-line);
+}
+.planner-field__control {
+  padding: var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font: inherit;
+}
+.planner-table {
+  border-collapse: collapse;
+}
+.planner-table td,
+.planner-table th {
+  text-align: left;
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+.planner-workdays__item {
+  display: inline-block;
+  background: var(--color-period);
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+}
+.planner-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.planner-summary {
+  display: none;
+}
+.planner-summary__person {
+  display: grid;
+  grid-template-columns: 1fr var(--summary-aside);
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+.planner-summary__totals {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-period);
+}
+.planner-summary__totals strong {
+  font-size: var(--font-size-lg);
+}
+.planner-modal__content {
+  width: min(var(--modal-max), 100%);
+}
+
+.planner-header {
+  background: var(--color-primary-dark);
+  color: var(--color-surface);
+  padding: var(--space-6);
+}
+.planner-main {
+  max-width: var(--layout-max);
+  margin: auto;
+  padding: var(--space-5) var(--space-4);
+}
+.planner-tabs,
+.planner-actions,
+.planner-workdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.planner-button,
+.planner-tabs__button {
+  border: 0;
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  cursor: pointer;
+  background: var(--color-button);
+  color: var(--color-button-ink);
+}
+.planner-button--primary,
+.planner-tabs__button--active {
+  background: var(--color-primary);
+  color: var(--color-surface);
+}
+.planner-grid,
+.planner-calendar {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.planner-calendar {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.planner-calendar--large {
+  grid-template-columns: 1fr;
+}
+.planner-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  min-width: 0;
+}
+.planner-card--quarter {
+  grid-column: span 3;
+}
+.planner-card--half {
+  grid-column: span 6;
+}
+.planner-metric {
+  font-size: var(--font-size-md);
+  font-weight: 750;
+}
+.planner-period {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  background: var(--color-period);
+  border-radius: var(--radius-sm);
+  padding: var(--space-2);
+}
+.planner-calendar__grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+.planner-calendar__cell {
+  min-width: 0;
+  min-height: 3.4375rem;
+  padding: var(--space-1);
+  background: var(--color-day);
+  border: 1px solid var(--color-line);
+}
+.planner-calendar__cell--closed {
+  background: var(--color-closure);
+}
+.planner-calendar__cell--holiday {
+  background: var(--color-holiday);
+}
+.planner-calendar__cell--school {
+  outline: 2px dashed var(--color-school);
+}
+.planner-calendar__cell--mama {
+  background: var(--color-mama);
+}
+.planner-calendar__cell--papa {
+  background: var(--color-papa);
+}
+.planner-calendar__cell--both {
+  background: linear-gradient(135deg, var(--color-mama), var(--color-papa));
+}
+.planner-field {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-2) 0;
+}
+.planner-table {
+  width: 100%;
+}
+.planner-modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background: var(--color-overlay);
+}
+@include mixins.compact {
+  .planner-card--quarter,
+  .planner-card--half {
+    grid-column: span 12;
+  }
+  .planner-calendar {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .planner-print--hidden,
+  .planner-tabs {
+    display: none !important;
+  }
+  .planner-main {
+    max-width: none;
+    padding: 5mm;
+  }
+  .planner-calendar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .planner-calendar__month,
+  .planner-summary__person {
+    break-inside: avoid;
+  }
+  .planner-calendar__cell {
+    min-height: 12mm;
+  }
+  .planner-summary {
+    display: block;
+    break-before: page;
+  }
+  .planner-modal {
+    display: none;
+  }
+}
