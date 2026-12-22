@@ -1,0 +1,7 @@
+@use 'variables' as variables;
+
+@mixin compact {
+  @media (max-width: variables.$breakpoint-compact) {
+    @content;
+  }
+}

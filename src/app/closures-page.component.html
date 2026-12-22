@@ -1,0 +1,28 @@
+<section class="planner-card">
+  <div class="planner-actions">
+    <h2>Kita-Schließzeiten</h2>
+    <button class="planner-button planner-button--primary" (click)="add()">
+      + Zeitraum hinzufügen
+    </button>
+  </div>
+  <table class="planner-table">
+    <thead>
+      <tr>
+        <th>Anlass</th>
+        <th>Von</th>
+        <th>Bis</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (closure of planner.state().closures; track closure.id) {
+        <tr>
+          <td>{{ closure.name }}</td>
+          <td>{{ closure.start }}</td>
+          <td>{{ closure.end }}</td>
+          <td><button class="planner-button" (click)="remove(closure.id)">Entfernen</button></td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</section>
